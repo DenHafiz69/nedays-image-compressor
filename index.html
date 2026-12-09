@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Image Compressor — Fast Local Compression for Web Projects</title>
+  <meta name="description" content="Compress and convert images to WebP or JPEG locally in your browser. Bulk compress images with zero server uploads.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header">
+      <div class="brand-group">
+        <h1>Image Compressor</h1>
+        <p class="subtitle">Shrink and convert images for your website directly in your browser.</p>
+      </div>
+      <div class="privacy-badge" title="All compression runs locally using your browser's Canvas API. No files are ever sent to a server.">
+        <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+        <span>100% local — never uploaded</span>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- Compression Settings Bar -->
+      <section class="controls-bar" aria-label="Compression settings">
+        <div class="control-group">
+          <span class="control-label" id="format-label">Output format</span>
+          <div class="segmented-control" role="radiogroup" aria-labelledby="format-label">
+            <button type="button" class="segment-btn active" role="radio" aria-checked="true" data-format="image/webp" id="btn-format-webp">
+              WebP <span class="segment-hint">Smaller</span>
+            </button>
+            <button type="button" class="segment-btn" role="radio" aria-checked="false" data-format="image/jpeg" id="btn-format-jpeg">
+              JPEG <span class="segment-hint">Universal</span>
+            </button>
+          </div>
+          <div class="jpeg-bg-picker hidden" id="jpeg-bg-picker">
+            <label for="jpeg-bg-input" class="inline-label">Transparent fill</label>
+            <input type="color" id="jpeg-bg-input" value="#ffffff" aria-label="Background color for transparent images converted to JPEG">
+          </div>
+        </div>
+
+        <div class="control-group control-quality">
+          <div class="label-row">
+            <label for="quality-slider" class="control-label">Quality</label>
+            <span class="quality-value" id="quality-value">80%</span>
+          </div>
+          <input type="range" id="quality-slider" min="10" max="100" step="1" value="80" class="range-slider">
+          <div class="preset-pills" aria-label="Quality presets">
+            <button type="button" class="preset-btn" data-quality="65">Smaller (65%)</button>
+            <button type="button" class="preset-btn active" data-quality="80">Balanced (80%)</button>
+            <button type="button" class="preset-btn" data-quality="90">High (90%)</button>
+          </div>
+        </div>
+
+        <div class="control-group control-resize">
+          <label for="max-width-select" class="control-label">Resize width</label>
+          <select id="max-width-select" class="select-input">
+            <option value="0" selected>Keep original size</option>
+            <option value="1920">Max 1920 px (Hero banner)</option>
+            <option value="1200">Max 1200 px (Blog / content)</option>
+            <option value="800">Max 800 px (Cards / thumbnails)</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Drop Zone -->
+      <section class="drop-zone" id="drop-zone" tabindex="0" role="button" aria-label="Add images to compress">
+        <span class="crop-mark tl" aria-hidden="true"></span>
+        <span class="crop-mark tr" aria-hidden="true"></span>
+        <span class="crop-mark bl" aria-hidden="true"></span>
+        <span class="crop-mark br" aria-hidden="true"></span>
+
+        <input type="file" id="file-input" accept="image/*,.heic,.heif,.avif,.svg,.bmp,.webp,.png,.jpg,.jpeg,.gif" multiple hidden>
+
+        <div class="drop-zone-content">
+          <div class="drop-icon-wrap" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+              <circle cx="8.5" cy="8.5" r="1.5"></circle>
+              <polyline points="21 15 16 10 5 21"></polyline>
+            </svg>
+          </div>
+          <div class="drop-copy">
+            <p class="drop-title">Drop your images here, or <span class="browse-link">browse files</span></p>
+            <p class="drop-subtitle">PNG, JPEG, WebP, GIF, BMP, AVIF, or SVG. Select as many as you want, or paste from clipboard.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Browser notice (hidden unless needed, e.g. no WebP encoding) -->
+      <div class="status-banner hidden" id="status-banner" role="status" aria-live="polite"></div>
+
+      <!-- Batch Summary & Queue -->
+      <section class="queue-section hidden" id="queue-section" aria-label="Compressed images">
+        <div class="summary-bar">
+          <div class="summary-stats">
+            <span class="summary-count" id="summary-count">0 images</span>
+            <span class="summary-sizes" id="summary-sizes"></span>
+            <span class="savings-pill hidden" id="summary-savings"></span>
+          </div>
+          <div class="summary-actions">
+            <button type="button" class="btn btn-ghost" id="btn-clear-all">Clear all</button>
+            <button type="button" class="btn btn-primary" id="btn-download-all" disabled>
+              <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span id="download-all-label">Download all (.zip)</span>
+            </button>
+          </div>
+        </div>
+
+        <ul class="image-list" id="image-list" aria-live="polite"></ul>
+      </section>
+
+      <!-- Helpful Course Tips -->
+      <section class="tips-strip" aria-label="Quick tips for website images">
+        <div class="tip-item">
+          <strong>Choose WebP first</strong>
+          <span>WebP files are usually 25–35% smaller than JPEG and support transparent backgrounds.</span>
+        </div>
+        <div class="tip-item">
+          <strong>Resize large photos</strong>
+          <span>Phone photos are often 4000 px wide. Resizing to 1200–1920 px speeds up page loads dramatically.</span>
+        </div>
+        <div class="tip-item">
+          <strong>Check before and after</strong>
+          <span>Click any compressed image to drag the comparison slider and verify sharpness before publishing.</span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Full-Window Drag Overlay -->
+  <div class="window-drop-overlay hidden" id="window-drop-overlay" aria-hidden="true">
+    <div class="window-drop-message">Drop images anywhere to compress</div>
+  </div>
+
+  <!-- Before / After Comparison Modal -->
+  <div class="modal-backdrop hidden" id="compare-modal" role="dialog" aria-modal="true" aria-labelledby="compare-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <h2 id="compare-modal-title">Compare quality</h2>
+          <p class="modal-meta" id="compare-modal-meta"></p>
+        </div>
+        <div class="modal-header-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="compare-download-btn">Download</button>
+          <button type="button" class="icon-btn" id="compare-close-btn" aria-label="Close comparison">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="compare-stage" id="compare-stage">
+        <div class="compare-frame" id="compare-frame">
+          <img id="compare-img-compressed" class="compare-img compare-img-after" alt="Compressed preview" draggable="false">
+          <div class="compare-before-clip" id="compare-before-clip">
+            <img id="compare-img-original" class="compare-img compare-img-before" alt="Original preview" draggable="false">
+          </div>
+          <span class="compare-tag compare-tag-left" id="compare-label-before">Original</span>
+          <span class="compare-tag compare-tag-right" id="compare-label-after">Compressed</span>
+
+          <div class="compare-divider" id="compare-divider" tabindex="0" role="slider" aria-label="Before and after split position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+            <div class="compare-handle" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="zip.js" defer></script>
+  <script src="compressor.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
