@@ -20,11 +20,12 @@
   // DOM Elements
   const btnFormatWebp = document.getElementById('btn-format-webp');
   const btnFormatJpeg = document.getElementById('btn-format-jpeg');
+  const formatHint = document.getElementById('format-hint');
   const jpegBgPicker = document.getElementById('jpeg-bg-picker');
   const jpegBgInput = document.getElementById('jpeg-bg-input');
   const qualitySlider = document.getElementById('quality-slider');
   const qualityValue = document.getElementById('quality-value');
-  const presetButtons = Array.from(document.querySelectorAll('.preset-btn'));
+  const scaleStops = Array.from(document.querySelectorAll('.scale-stop'));
   const maxWidthSelect = document.getElementById('max-width-select');
 
   const dropZone = document.getElementById('drop-zone');
@@ -64,6 +65,7 @@
     btnFormatJpeg.classList.add('active');
     btnFormatJpeg.setAttribute('aria-checked', 'true');
     jpegBgPicker.classList.remove('hidden');
+    formatHint.textContent = 'Universal compatibility. Transparent areas use the fill color.';
     statusBanner.textContent =
       'Your browser does not support WebP encoding, so JPEG has been selected automatically.';
     statusBanner.classList.remove('hidden');
@@ -132,7 +134,7 @@
         originalHeight: null,
         width: null,
         height: null,
-        status: 'pending', // pending | processing | done | error
+        status: 'pending',
         error: null,
       };
     });
@@ -277,9 +279,9 @@
     let dimsText = '';
     if (item.width && item.height) {
       if (item.originalWidth !== item.width || item.originalHeight !== item.height) {
-        dimsText = `${item.originalWidth} × ${item.originalHeight} → ${item.width} × ${item.height}`;
+        dimsText = `${item.originalWidth} x ${item.originalHeight} to ${item.width} x ${item.height}`;
       } else {
-        dimsText = `${item.width} × ${item.height}`;
+        dimsText = `${item.width} x ${item.height}`;
       }
     }
 
@@ -288,34 +290,34 @@
       sizeHtml = `
         <span class="status-working">
           <span class="spinner" aria-hidden="true"></span>
-          Compressing…
+          Compressing...
         </span>
       `;
     } else if (isDone) {
       const savings = formatSavings(item.file.size, item.compressedBlob.size);
-      const pillClass = savings.isSaved ? 'savings-pill' : 'savings-pill neutral';
+      const deltaClass = savings.isSaved ? 'delta-text' : 'delta-text neutral';
       sizeHtml = `
-        <span class="size-pair">${formatBytes(item.file.size)} → <strong>${formatBytes(item.compressedBlob.size)}</strong></span>
-        <span class="${pillClass}">${savings.text}</span>
+        <span class="size-pair">${formatBytes(item.file.size)} to <strong>${formatBytes(item.compressedBlob.size)}</strong></span>
+        <span class="${deltaClass}">${savings.text}</span>
       `;
     } else if (item.status === 'error') {
-      sizeHtml = `<span class="savings-pill neutral">Failed</span>`;
+      sizeHtml = `<span class="delta-text neutral">Failed</span>`;
     }
 
     li.innerHTML = `
-      <button type="button" class="thumb-btn" data-action="compare" ${isDone ? '' : 'disabled'} aria-label="Compare ${escapeHtml(item.outputName)}">
+      <button type="button" class="thumb-trigger" data-action="compare" ${isDone ? '' : 'disabled'} aria-label="Compare ${escapeHtml(item.outputName)}">
         <img src="${thumbSrc}" alt="" loading="lazy">
       </button>
       <div class="file-info">
         <p class="file-name" title="${escapeHtml(item.outputName)}">${escapeHtml(item.outputName)}</p>
-        <p class="file-meta">${dimsText ? `${dimsText} · ` : ''}Source: ${escapeHtml(item.file.name)}</p>
+        <p class="file-meta">${dimsText ? `${dimsText}, ` : ''}source ${escapeHtml(item.file.name)}</p>
         ${item.error ? `<p class="file-error">${escapeHtml(item.error)}</p>` : ''}
       </div>
       <div class="size-col">${sizeHtml}</div>
       <div class="row-actions">
-        <button type="button" class="btn btn-secondary btn-sm" data-action="compare" ${isDone ? '' : 'disabled'}>Compare</button>
-        <button type="button" class="btn btn-primary btn-sm" data-action="download" ${isDone ? '' : 'disabled'}>Download</button>
-        <button type="button" class="icon-btn danger" data-action="remove" aria-label="Remove ${escapeHtml(item.file.name)}">
+        <button type="button" class="row-link" data-action="compare" ${isDone ? '' : 'disabled'}>Compare</button>
+        <button type="button" class="row-link row-link-primary" data-action="download" ${isDone ? '' : 'disabled'}>Download</button>
+        <button type="button" class="close-btn danger" data-action="remove" aria-label="Remove ${escapeHtml(item.file.name)}">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -337,7 +339,7 @@
     if (doneItems.length > 0) {
       const origTotal = doneItems.reduce((sum, i) => sum + i.file.size, 0);
       const compTotal = doneItems.reduce((sum, i) => sum + i.compressedBlob.size, 0);
-      summarySizes.textContent = `${formatBytes(origTotal)} → ${formatBytes(compTotal)}`;
+      summarySizes.textContent = `${formatBytes(origTotal)} to ${formatBytes(compTotal)}`;
 
       const diff = origTotal - compTotal;
       const pct = origTotal > 0 ? Math.round((Math.abs(diff) / origTotal) * 100) : 0;
@@ -350,7 +352,7 @@
         summarySavings.textContent = `+${formatBytes(Math.abs(diff))} (${pct}%)`;
       }
     } else {
-      summarySizes.textContent = workingCount > 0 ? 'Compressing…' : '';
+      summarySizes.textContent = workingCount > 0 ? 'Compressing...' : '';
       summarySavings.classList.add('hidden');
     }
 
@@ -383,7 +385,7 @@
     compareModalTitle.textContent = item.outputName;
     const savings = formatSavings(item.file.size, item.compressedBlob.size);
     const formatLabel = state.format === 'image/webp' ? 'WebP' : 'JPEG';
-    compareModalMeta.textContent = `${item.width} × ${item.height} · ${formatBytes(item.file.size)} → ${formatBytes(item.compressedBlob.size)} (${savings.text})`;
+    compareModalMeta.textContent = `${item.width} x ${item.height}, ${formatBytes(item.file.size)} to ${formatBytes(item.compressedBlob.size)} (${savings.text})`;
     compareImgOriginal.src = item.originalUrl;
     compareImgCompressed.src = item.compressedUrl;
     compareLabelBefore.textContent = `Original (${formatBytes(item.file.size)})`;
@@ -421,6 +423,9 @@
     btnFormatJpeg.classList.toggle('active', !isWebp);
     btnFormatJpeg.setAttribute('aria-checked', String(!isWebp));
     jpegBgPicker.classList.toggle('hidden', isWebp);
+    formatHint.textContent = isWebp
+      ? 'Smaller files with transparency support.'
+      : 'Universal compatibility. Transparent areas use the fill color.';
     scheduleRecompressAll();
   }
 
@@ -436,8 +441,8 @@
     state.quality = Number(val);
     qualitySlider.value = String(state.quality);
     qualityValue.textContent = `${state.quality}%`;
-    for (const btn of presetButtons) {
-      btn.classList.toggle('active', Number(btn.dataset.quality) === state.quality);
+    for (const stop of scaleStops) {
+      stop.classList.toggle('active', Number(stop.dataset.quality) === state.quality);
     }
   }
 
@@ -446,9 +451,9 @@
     scheduleRecompressAll();
   });
 
-  for (const btn of presetButtons) {
-    btn.addEventListener('click', () => {
-      updateQualityUI(btn.dataset.quality);
+  for (const stop of scaleStops) {
+    stop.addEventListener('click', () => {
+      updateQualityUI(stop.dataset.quality);
       scheduleRecompressAll();
     });
   }
@@ -550,7 +555,7 @@
 
     btnDownloadAll.disabled = true;
     const prevLabel = downloadAllLabel.textContent;
-    downloadAllLabel.textContent = 'Building .zip…';
+    downloadAllLabel.textContent = 'Building .zip...';
     try {
       const zipBlob = await window.LocalZip.createZipBlob(
         doneItems.map((item) => ({
