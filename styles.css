@@ -65,9 +65,21 @@ select {
   margin: 0 auto;
   padding: 16px 28px;
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 24px;
+}
+
+.brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.brand-mark {
+  display: block;
+  flex-shrink: 0;
 }
 
 .wordmark {
@@ -864,7 +876,8 @@ select {
 @media (max-width: 860px) {
   .topbar-inner {
     flex-direction: column;
-    gap: 4px;
+    align-items: flex-start;
+    gap: 6px;
     padding: 14px 20px;
   }
 

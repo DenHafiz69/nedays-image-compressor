@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Image Compressor | Local Web Image Optimizer</title>
   <meta name="description" content="Compress and convert images to WebP or JPEG locally in your browser. Bulk compress images with zero server uploads.">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -13,7 +14,14 @@
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <span class="wordmark">Image Compressor</span>
+      <div class="brand-lockup">
+        <svg class="brand-mark" width="24" height="24" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect width="32" height="32" rx="7" fill="#0044FF"/>
+          <path d="M8.5 16.5V10C8.5 9.17 9.17 8.5 10 8.5H16.5" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+          <rect x="13.5" y="13.5" width="10.5" height="10.5" rx="2.2" fill="#FFFFFF"/>
+        </svg>
+        <span class="wordmark">Image Compressor</span>
+      </div>
       <p class="topbar-note">Runs locally in your browser. Your images never leave your device.</p>
     </div>
   </header>
