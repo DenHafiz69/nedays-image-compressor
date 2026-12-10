@@ -11,9 +11,57 @@ A zero-dependency static website for compressing and converting images locally i
 - **Quality & resize controls**: Fine-tune quality with a slider or student-friendly presets (`Smaller 65%`, `Balanced 80%`, `High 90%`), and optionally resize wide photos to common web widths (`1920 px`, `1200 px`, `800 px`).
 - **Before / after comparison**: Click any compressed image to drag a split-screen comparison slider before downloading.
 
-## Running or Hosting
+## Running Locally (Windows, macOS, Linux)
 
-No build step or server is required:
+No build tools, dependencies, or server installation are required.
 
-- **Open locally**: Double-click `index.html`, or run a quick static server such as `python3 -m http.server 8000`.
-- **Deploy anywhere**: Upload `index.html`, `styles.css`, `app.js`, `compressor.js`, and `zip.js` to GitHub Pages, Cloudflare Pages, Netlify, or any static host.
+### 1. Get the files
+
+- **Without Git**: Click **Code → Download ZIP** on GitHub, then extract the folder.
+- **With Git**:
+  ```bash
+  git clone https://github.com/DenHafiz69/nedays-image-compressor.git
+  cd nedays-image-compressor
+  ```
+
+### 2. Open the app
+
+#### Option A: Double-click (easiest — Windows, macOS, and Linux)
+
+1. Open the project folder in **File Explorer** (Windows), **Finder** (macOS), or your **File Manager** (Linux).
+2. Double-click `index.html` to open it in your default browser (or right-click `index.html` → **Open with** → Chrome, Firefox, Edge, or Safari).
+
+#### Option B: Local web server (optional)
+
+If you prefer serving the files over `http://localhost:8000`, open a terminal in the project folder and run one of the commands below:
+
+- **Windows (Command Prompt or PowerShell)**:
+  ```powershell
+  py -m http.server 8000
+  ```
+  *(If `py` is not recognized, try `python -m http.server 8000`.)*
+
+- **macOS (Terminal)**:
+  ```bash
+  python3 -m http.server 8000
+  ```
+
+- **Linux (Terminal)**:
+  ```bash
+  python3 -m http.server 8000
+  ```
+
+- **Any OS with Node.js**:
+  ```bash
+  npx serve .
+  ```
+
+Then open [http://localhost:8000](http://localhost:8000) in your browser (or the URL printed by `npx serve`). Press `Ctrl + C` in the terminal to stop the server when you are done.
+
+## Hosting Online
+
+Upload `index.html`, `styles.css`, `app.js`, `compressor.js`, `zip.js`, and `favicon.svg` to GitHub Pages, Cloudflare Pages, Netlify, or any static host.
+
+## License
+
+This project is open source and licensed under the [GNU General Public License v3.0](LICENSE) (GPL-3.0).
